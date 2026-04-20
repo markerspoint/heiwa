@@ -15,7 +15,11 @@ pub fn config_file_exists() -> bool {
 
 /// Get absolute path for data directory
 pub fn get_data_dir_absolute() -> String {
-    paths::data::config_json().parent().unwrap().to_string_lossy().to_string()
+    paths::data::config_json()
+        .parent()
+        .unwrap()
+        .to_string_lossy()
+        .to_string()
 }
 
 /// Get absolute path for config file
@@ -30,8 +34,7 @@ pub fn get_soundpacks_dir_absolute() -> String {
 
 /// Get soundpacks directory path
 fn get_soundpacks_dir_path() -> std::path::PathBuf {
-    std::env
-        ::current_dir()
+    std::env::current_dir()
         .unwrap_or_else(|_| std::path::PathBuf::from("."))
         .join("soundpacks")
 }

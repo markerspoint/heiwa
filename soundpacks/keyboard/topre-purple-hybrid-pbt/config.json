@@ -3,7 +3,7 @@
     "config_version": "2",
     "created_at": "2025-06-17T12:23:40.320889600+00:00",
     "definition_method": "single",
-    "author": "Mechvibes",
+    "author": "Heiwa",
     "definitions": {
         "AltLeft": {
             "timing": [
@@ -601,7 +601,7 @@
         }
     },
     "id": "keyboard-topre-purple-hybrid-pbt",
-    "name": "Topre Purple Hybrid - PBT keycaps",
+    "name": "Purple",
     "icon": "topre.jpg",
     "options": {
         "random_pitch": false,
@@ -609,3 +609,4 @@
     },
     "tags": ["pre-installed"]
 }
+

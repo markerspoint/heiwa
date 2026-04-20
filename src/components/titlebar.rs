@@ -1,9 +1,9 @@
 use crate::libs::window_manager::WINDOW_MANAGER;
-use crate::utils::constants::APP_NAME;
 use crate::state::app::use_update_info;
+use crate::utils::constants::APP_NAME;
 use dioxus::desktop::use_window;
 use dioxus::prelude::*;
-use lucide_dioxus::{ Minus, X, EyeClosed, Download };
+use lucide_dioxus::{Download, EyeClosed, Minus, X};
 
 /// A custom title bar component that allows for window dragging and includes minimize/close buttons
 #[component]
@@ -37,12 +37,12 @@ pub fn TitleBar() -> Element {
     let minimize = move |_| {
         window_minimize.set_minimized(true);
     };
-    rsx! {      
-      div { class: "fixed inset-0 h-10 z-999 flex justify-between items-center select-none gap-0 bg-gradient-to-b from-base-300 to-transparent transition-all ",        
+    rsx! {
+      div { class: "fixed inset-x-0 top-0 h-10 z-999 flex justify-between items-center select-none gap-0 border-b border-base-content/10 bg-base-200/95 backdrop-blur-md transition-all ",
       // Left side - app title and draggable area
         div {
           class: "flex items-center grow cursor-move px-3 py-2",
-          onmousedown: start_drag, 
+          onmousedown: start_drag,
           // App title
           span { class: "text-sm font-semibold text-base-content", "{APP_NAME}" }
           // Optional version badge
@@ -50,18 +50,18 @@ pub fn TitleBar() -> Element {
             "v{current_version}"
           }
         }
-        
-        
+
+
         // Right side - window controls
         div { class: "flex items-center space-x-2 px-3 py-2 pl-0",
           // Update notification (separate from draggable area)
           if let Some(update) = update_info.clone() {
             if update.update_available {
-              div { 
+              div {
                 class: "tooltip tooltip-bottom ml-2",
                 "data-tip": "New version {update.latest_version} available!",
                 if let Some(url) = &update.download_url {
-                  button { 
+                  button {
                     class: "btn btn-success btn-xs",
                     onclick: {
                       let url = url.clone();

@@ -1,61 +1,81 @@
-![image](https://github.com/user-attachments/assets/5aa36739-76c8-4a34-9a9b-7e9272927f22)
+![Heiwa](https://github.com/user-attachments/assets/5aa36739-76c8-4a34-9a9b-7e9272927f22)
 
-# MechvibesDX
+# Heiwa
 
-**A fun and practical way to bring your favorite sounds anywhere!**
+Heiwa is a desktop app that adds custom keyboard and mouse sounds while you work, play, or present.
 
-MechvibesDX lets you play any sound when you type or click. Use it for education, presentations, gaming, or just for fun.
+## Highlights
 
-## Features
+- Real-time keyboard and mouse sound playback
+- Global toggle hotkey: `Ctrl+Alt+M`
+- Tray integration and desktop-first UX
+- Custom soundpack import
+- Theme and customization options
+- Packaged Windows installer support (NSIS)
 
--   Play sounds on every keystroke (keydown/keyup) and mouse click (press/release)
--   Works with education, business, gaming, and accessibility needs
--   Global hotkey toggle (`Ctrl+Alt+M`)
--   System tray integration
--   Custom soundpack support
--   Multiple themes available
--   Logo and background customizations
+## Download
 
-## Installation
+Get the latest installer from:
 
-1. Download from [Releases](https://github.com/hainguyents13/mechvibes-dx/releases)
-2. Run installer
-3. Select soundpacks
-4. Enjoy the sounds or playing with Customizations
+- [GitHub Releases](https://github.com/hainguyents13/heiwa/releases)
 
-## Use cases
+## Build From Source (Windows)
 
-**Education** - Musical scales, animal sounds, language learning
+### Requirements
 
-**Business** - Professional typewriter sounds, meeting-friendly modes
+- Rust (stable toolchain)
+- Dioxus CLI compatible with this project (`0.6.x`)
 
-**Gaming** - Retro arcade sounds, custom sound effects
+### Run Locally
 
-**Accessibility** - Audio feedback for visually impaired users
-
-## Creating soundpacks
-
-1. Record audio files (OGG, WAV, MP3)
-2. Create config.json mapping keys to sounds
-3. Drag and drop folder into app
-
+```powershell
+cargo run
 ```
-Piano pack/
-├── config.json
-├── piano.ogg
-└── icon.png
+
+### Build Release Binary
+
+```powershell
+cargo build --release
 ```
+
+### Build Windows Installer (`.exe`)
+
+If you are using the project-local CLI:
+
+```powershell
+.\tools\dx-0.6.3\dx.exe bundle --release --platform windows --package-types nsis
+```
+
+Installer output:
+
+- `bundle/Heiwa_0.1.0_x64-setup.exe`
+
+## Soundpack Format
+
+Each soundpack folder should contain a config and audio files.
+
+```text
+my-pack/
+|-- config.json
+|-- keydown.ogg
+`-- keyup.ogg
+```
+
+Supported audio formats include `OGG`, `WAV`, and `MP3`.
 
 ## Troubleshooting
 
-**No sounds?** Check if muted (`Ctrl+Alt+M`), soundpack selected, system volume
-
-**Hotkey not working?** Run as administrator, check for conflicts
-
-**Soundpack won't load?** Verify config.json syntax, supported audio formats
+- No sound:
+  - Check mute toggle (`Ctrl+Alt+M`)
+  - Verify selected soundpack
+  - Check system output device and volume
+- Hotkey not working:
+  - Run the app with appropriate permissions
+  - Check conflicts with other global hotkeys
+- Soundpack import issues:
+  - Validate `config.json`
+  - Ensure referenced audio files exist and are valid
 
 ## License
 
-MIT License - do whatever you want with it.
-
-Report bugs or request features via GitHub Issues.
+MIT

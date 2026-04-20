@@ -46,7 +46,11 @@ pub mod soundpacks {
     /// Get soundpack directory path for a specific soundpack ID
     /// soundpack_id format: "keyboard/Soundpack Name" or "mouse/Soundpack Name"
     pub fn soundpack_dir(soundpack_id: &str) -> String {
-        get_app_root().join("soundpacks").join(soundpack_id).to_string_lossy().to_string()
+        get_app_root()
+            .join("soundpacks")
+            .join(soundpack_id)
+            .to_string_lossy()
+            .to_string()
     }
 
     /// Get config.json path for a specific soundpack
@@ -62,17 +66,28 @@ pub mod soundpacks {
 
     /// Get the base soundpacks directory (containing keyboard/ and mouse/ folders)
     pub fn get_soundpacks_dir() -> String {
-        get_app_root().join("soundpacks").to_string_lossy().to_string()
+        get_app_root()
+            .join("soundpacks")
+            .to_string_lossy()
+            .to_string()
     }
 
     /// Get keyboard soundpacks directory
     pub fn keyboard_soundpacks_dir() -> String {
-        get_app_root().join("soundpacks").join("keyboard").to_string_lossy().to_string()
+        get_app_root()
+            .join("soundpacks")
+            .join("keyboard")
+            .to_string_lossy()
+            .to_string()
     }
 
     /// Get mouse soundpacks directory
     pub fn mouse_soundpacks_dir() -> String {
-        get_app_root().join("soundpacks").join("mouse").to_string_lossy().to_string()
+        get_app_root()
+            .join("soundpacks")
+            .join("mouse")
+            .to_string_lossy()
+            .to_string()
     }
 
     /// Ensure soundpack directories exist (keyboard and mouse)
@@ -87,7 +102,10 @@ pub mod soundpacks {
         // Create soundpacks directory if it doesn't exist
         if !soundpacks_dir.exists() {
             fs::create_dir_all(&soundpacks_dir)?;
-            crate::debug_print!("📁 Created soundpacks directory: {}", soundpacks_dir.display());
+            crate::debug_print!(
+                "📁 Created soundpacks directory: {}",
+                soundpacks_dir.display()
+            );
         }
 
         // Create keyboard directory if it doesn't exist
@@ -102,7 +120,10 @@ pub mod soundpacks {
         // Create mouse directory if it doesn't exist
         if !mouse_dir.exists() {
             fs::create_dir_all(&mouse_dir)?;
-            crate::debug_print!("🖱️ Created mouse soundpacks directory: {}", mouse_dir.display());
+            crate::debug_print!(
+                "🖱️ Created mouse soundpacks directory: {}",
+                mouse_dir.display()
+            );
         }
 
         Ok(())

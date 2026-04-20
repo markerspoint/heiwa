@@ -1,14 +1,14 @@
-use crate::components::ui::{ Collapse, PageHeader, Toggler };
 use crate::components::device_selector::AudioOutputSelector;
-use crate::libs::theme::{ use_theme, BuiltInTheme, Theme };
+use crate::components::ui::{Collapse, PageHeader, Toggler};
+use crate::libs::theme::{BuiltInTheme, Theme, use_theme};
 use crate::libs::tray_service::request_tray_update;
-use crate::utils::config::use_config;
-use crate::utils::constants::{ APP_NAME_DISPLAY, APP_NAME };
-use crate::utils::auto_updater::{ check_for_updates_simple, UpdateInfo };
 use crate::state::app::use_update_info_setter;
+use crate::utils::auto_updater::{UpdateInfo, check_for_updates_simple};
+use crate::utils::config::use_config;
+use crate::utils::constants::{APP_NAME, APP_NAME_DISPLAY};
 use crate::utils::time::format_relative_time;
 use dioxus::prelude::*;
-use lucide_dioxus::{ PartyPopper, Settings };
+use lucide_dioxus::{PartyPopper, Settings};
 
 #[component]
 pub fn SettingsPage() -> Element {
@@ -313,7 +313,7 @@ pub fn SettingsPage() -> Element {
                             }
                           }
                           a {
-                            href: "https://github.com/hainguyents13/mechvibes-dx/releases/tag/v{available_version}",
+                            href: "https://github.com/hainguyents13/heiwa/releases/tag/v{available_version}",
                             target: "_blank",
                             class: "link link-secondary",
                             "View Release Notes"

@@ -1,14 +1,20 @@
 use dioxus::prelude::*;
 
-use crate::{ libs::theme::use_theme, utils::config::use_config };
+use crate::{libs::theme::use_theme, utils::config::use_config};
 
 #[derive(Clone, Routable, Debug, PartialEq)]
 pub enum Route {
-    #[layout(Layout)] #[route("/")] Home {},
-    #[route("/customize")] Customize {},
-    #[route("/soundpacks")] Soundpacks {},
-    #[route("/mood")] Mood {},
-    #[route("/settings")] Settings {},
+    #[layout(Layout)]
+    #[route("/")]
+    Home {},
+    #[route("/customize")]
+    Customize {},
+    #[route("/soundpacks")]
+    Soundpacks {},
+    #[route("/mood")]
+    Mood {},
+    #[route("/settings")]
+    Settings {},
 }
 
 #[component]
@@ -49,14 +55,15 @@ pub fn Layout() -> Element {
 
     rsx! {
       div {
-        class: "h-screen flex flex-col",
+        class: "h-screen flex min-h-0 flex-col overflow-hidden",
         "data-theme": "{daisy_theme}",
         style: "{background_style()}",
         // Custom title bar for window controls
         crate::components::titlebar::TitleBar {}
 
-        // Main content area with padding to account for title bar
-        div { class: "flex-1 overflow-auto pb-28 px-8 pt-20 py-12",
+        // Main content area
+        div {
+          class: "flex-1 min-h-0 overflow-y-auto px-4 pt-12 pb-3",
           // Outlet for nested routes
           Outlet::<Route> {}
         }

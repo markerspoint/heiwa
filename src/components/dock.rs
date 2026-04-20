@@ -1,58 +1,52 @@
 use dioxus::prelude::*;
-use dioxus_router::prelude::{ navigator, use_route };
-use lucide_dioxus::{ House, Music, Palette, Settings, CloudSunRain };
+use dioxus_router::prelude::{navigator, use_route};
+use lucide_dioxus::{House, Music, Palette, Settings};
 
 #[allow(non_snake_case)]
 #[component]
 pub fn Dock() -> Element {
     let nav = navigator();
     let route = use_route::<crate::libs::routes::Route>();
+
     rsx! {
-      div { class: "dock dock-xl bg-base-300/30 backdrop-blur-lg ",
+      div {
+        class: "dock shrink-0 border-t border-base-content/10 bg-base-300/55 px-2 py-1.5 backdrop-blur-md",
+        style: "position: static; inset: auto;",
         // Button Home
         button {
-          class: if matches!(route, crate::libs::routes::Route::Home {}) { "dock-active" } else { "" },
+          class: format!("pt-0.5 {}", if matches!(route, crate::libs::routes::Route::Home {}) { "dock-active" } else { "" }),
           onclick: move |_| {
               nav.push("/");
           },
           House { class: "w-5 h-5" }
-          span { class: "dock-label mt-1", "Home" }
+          span { class: "dock-label mt-0.5 text-[11px] leading-tight", "Home" }
         }
         // Button Soundpacks
         button {
-          class: if matches!(route, crate::libs::routes::Route::Soundpacks {}) { "dock-active" } else { "" },
+          class: format!("pt-0.5 {}", if matches!(route, crate::libs::routes::Route::Soundpacks {}) { "dock-active" } else { "" }),
           onclick: move |_| {
               nav.push("/soundpacks");
           },
           Music { class: "w-5 h-5" }
-          span { class: "dock-label mt-1", "Soundpacks" }
+          span { class: "dock-label mt-0.5 text-[11px] leading-tight", "Soundpacks" }
         }
         // Button Customize
         button {
-          class: if matches!(route, crate::libs::routes::Route::Customize {}) { "dock-active" } else { "" },
+          class: format!("pt-0.5 {}", if matches!(route, crate::libs::routes::Route::Customize {}) { "dock-active" } else { "" }),
           onclick: move |_| {
               nav.push("/customize");
           },
           Palette { class: "w-5 h-5" }
-          span { class: "dock-label mt-1", "Customize" }
-        }
-        // Button Mood
-        button {
-          class: if matches!(route, crate::libs::routes::Route::Mood {}) { "dock-active" } else { "" },
-          onclick: move |_| {
-              nav.push("/mood");
-          },
-          CloudSunRain { class: "w-5 h-5" }
-          span { class: "dock-label mt-1", "Mood" }
+          span { class: "dock-label mt-0.5 text-[11px] leading-tight", "Customize" }
         }
         // Button Settings
         button {
-          class: if matches!(route, crate::libs::routes::Route::Settings {}) { "dock-active" } else { "" },
+          class: format!("pt-0.5 {}", if matches!(route, crate::libs::routes::Route::Settings {}) { "dock-active" } else { "" }),
           onclick: move |_| {
               nav.push("/settings");
           },
           Settings { class: "w-5 h-5" }
-          span { class: "dock-label mt-1", "Settings" }
+          span { class: "dock-label mt-0.5 text-[11px] leading-tight", "Settings" }
         }
       }
     }

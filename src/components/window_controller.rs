@@ -1,7 +1,7 @@
-use crate::libs::tray::{ handle_tray_events, TrayManager, TrayMessage };
+use crate::libs::tray::{TrayManager, TrayMessage, handle_tray_events};
 use crate::libs::tray_service::TRAY_UPDATE_SERVICE;
-use crate::libs::window_manager::{ WindowAction, WINDOW_MANAGER };
-use crate::{ debug_print, always_eprint };
+use crate::libs::window_manager::{WINDOW_MANAGER, WindowAction};
+use crate::{always_eprint, debug_print};
 use dioxus::desktop::use_window;
 use dioxus::prelude::*;
 use std::sync::mpsc;
@@ -64,7 +64,10 @@ pub fn WindowController() -> Element {
                     tray_manager_clone.with_mut(|tray_opt| {
                         if let Some(tray) = tray_opt {
                             if let Err(e) = tray.update_menu() {
-                                eprintln!("❌ Failed to update tray menu from global request: {}", e);
+                                eprintln!(
+                                    "❌ Failed to update tray menu from global request: {}",
+                                    e
+                                );
                             } else {
                                 println!("✅ Tray menu updated from global request");
                             }
@@ -98,34 +101,24 @@ pub fn WindowController() -> Element {
                                     tray_manager_clone.with_mut(|tray_opt| {
                                         if let Some(tray) = tray_opt {
                                             if let Err(e) = tray.update_menu() {
-                                                always_eprint!("❌ Failed to update tray menu: {}", e);
+                                                always_eprint!(
+                                                    "❌ Failed to update tray menu: {}",
+                                                    e
+                                                );
                                             }
                                         }
                                     });
                                 }
                                 Err(e) => {
-                                    always_eprint!("❌ Failed to save config after mute toggle: {}", e);
+                                    always_eprint!(
+                                        "❌ Failed to save config after mute toggle: {}",
+                                        e
+                                    );
                                 }
                             }
                         }
-                        TrayMessage::OpenGitHub => {
-                            let url = "https://github.com/hainguyents13/mechvibes-dx";
-                            if let Err(e) = open::that(url) {
-                                always_eprint!("❌ Failed to open GitHub URL: {}", e);
-                            } else {
-                                debug_print!("🐙 Opened GitHub repository in browser");
-                            }
-                        }
-                        TrayMessage::OpenDiscord => {
-                            let url = "https://discord.com/invite/MMVrhWxa4w";
-                            if let Err(e) = open::that(url) {
-                                eprintln!("❌ Failed to open Discord URL: {}", e);
-                            } else {
-                                println!("💬 Opened Discord community in browser");
-                            }
-                        }
                         TrayMessage::OpenWebsite => {
-                            let url = "https://mechvibes.com";
+                            let url = "https://github.com/hainguyents13/heiwa";
                             if let Err(e) = open::that(url) {
                                 eprintln!("❌ Failed to open website URL: {}", e);
                             } else {

@@ -2,7 +2,7 @@ use crate::libs::audio::AudioContext;
 use crate::utils::config::use_config;
 use dioxus::prelude::*;
 use futures_timer::Delay;
-use lucide_dioxus::{ Check, ChevronDown, Keyboard, Mouse, Music, Search };
+use lucide_dioxus::{ChevronDown, Keyboard, Mouse};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -22,7 +22,7 @@ pub struct SoundpackSelectorProps {
 #[component]
 pub fn SoundpackSelector(props: SoundpackSelectorProps) -> Element {
     rsx! {
-      div { class: "space-y-2",
+      div { class: "space-y-1",
         div { class: "flex items-center gap-2 text-sm font-bold text-base-content/80",
           {props.icon}
           "{props.label}"
@@ -45,7 +45,6 @@ fn SoundpackDropdown(soundpack_type: SelectorType) -> Element {
     // UI state
     let error = use_signal(String::new);
     let mut is_open = use_signal(|| false);
-    let mut search_query = use_signal(String::new);
     let is_loading = use_signal(|| false);
 
     // Use global app state for soundpacks
@@ -58,128 +57,75 @@ fn SoundpackDropdown(soundpack_type: SelectorType) -> Element {
             SelectorType::Keyboard => config.keyboard_soundpack.clone(),
             SelectorType::Mouse => config.mouse_soundpack.clone(),
         }
-    }); // Filter soundpacks based on search query and type, then sort by last_modified
+    }); // Filter soundpacks by type, then sort by last_modified
     let filtered_soundpacks = use_memo(move || {
-        let query = search_query().to_lowercase();
-        let all_packs = soundpacks(); // Filter by type first
-        let type_filtered_packs: Vec<_> = all_packs
+        let all_packs = soundpacks();
+        let mut type_filtered_packs: Vec<_> = all_packs
             .into_iter()
-            .filter(|pack| {
-                match soundpack_type {
-                    SelectorType::Keyboard =>
-                        pack.soundpack_type == crate::state::soundpack::SoundpackType::Keyboard,
-                    SelectorType::Mouse =>
-                        pack.soundpack_type == crate::state::soundpack::SoundpackType::Mouse,
+            .filter(|pack| match soundpack_type {
+                SelectorType::Keyboard => {
+                    pack.soundpack_type == crate::state::soundpack::SoundpackType::Keyboard
+                }
+                SelectorType::Mouse => {
+                    pack.soundpack_type == crate::state::soundpack::SoundpackType::Mouse
                 }
             })
             .collect();
-
-        // Then filter by search query
-        let mut filtered_packs = if query.is_empty() {
-            type_filtered_packs
-        } else {
-            type_filtered_packs
-                .into_iter()
-                .filter(|pack| {
-                    pack.name.to_lowercase().contains(&query) ||
-                        pack.id.to_lowercase().contains(&query) ||
-                        pack.tags.iter().any(|tag| tag.to_lowercase().contains(&query))
-                })
-                .collect()
-        }; // Sort by last_modified in descending order (most recent first)
-        filtered_packs.sort_by(|a, b| b.last_modified.cmp(&a.last_modified));
-
-        filtered_packs
+        // Sort by last_modified in descending order (most recent first)
+        type_filtered_packs.sort_by(|a, b| b.last_modified.cmp(&a.last_modified));
+        type_filtered_packs
     });
     let current_soundpack = use_memo(
-        move ||
+        move || {
             soundpacks()
                 .into_iter()
-                .find(|pack| pack.folder_path == current()) // Use folder_path for comparison
-    ); // Get appropriate placeholder and search text based on type
-    let (placeholder_text, search_placeholder, not_found_text, no_soundpack_text) = match
-        soundpack_type
-    {
-        SelectorType::Keyboard =>
-            (
-                "Select a keyboard soundpack...",
-                "Search keyboard soundpacks...",
-                "No keyboard soundpacks found",
-                "No soundpacks available",
-            ),
-        SelectorType::Mouse =>
-            (
-                "Select a mouse soundpack...",
-                "Search mouse soundpacks...",
-                "No mouse soundpacks found",
-                "No soundpacks available",
-            ),
+                .find(|pack| pack.folder_path == current())
+        }, // Use folder_path for comparison
+    ); // Get placeholder text based on type
+    let (placeholder_text, no_soundpack_text) = match soundpack_type {
+        SelectorType::Keyboard => ("Select a keyboard soundpack...", "No soundpacks available"),
+        SelectorType::Mouse => ("Select a mouse soundpack...", "No soundpacks available"),
     };
 
     // Check if there are any soundpacks available for this type
     let has_soundpacks = use_memo(move || {
-        soundpacks()
-            .into_iter()
-            .any(|pack| {
-                match soundpack_type {
-                    SelectorType::Keyboard =>
-                        pack.soundpack_type == crate::state::soundpack::SoundpackType::Keyboard,
-                    SelectorType::Mouse =>
-                        pack.soundpack_type == crate::state::soundpack::SoundpackType::Mouse,
-                }
-            })
+        soundpacks().into_iter().any(|pack| match soundpack_type {
+            SelectorType::Keyboard => {
+                pack.soundpack_type == crate::state::soundpack::SoundpackType::Keyboard
+            }
+            SelectorType::Mouse => {
+                pack.soundpack_type == crate::state::soundpack::SoundpackType::Mouse
+            }
+        })
     });
 
     rsx! {
-      div { class: "space-y-2",
+      div { class: "space-y-1.5",
         div { class: "relative w-full",
           // Dropdown toggle button
           button {
             id: format!("soundpack-btn-{:?}", soundpack_type),
             class: format!(
-                "w-full btn btn-soft justify-start gap-3 h-17 rounded-box {}",
+                "w-full btn btn-soft justify-start gap-2.5 h-12 rounded-box {}",
                 if is_open() { "btn-active" } else { "" },
             ),
-            style: format!("anchor-name: --soundpack-anchor-{:?};", soundpack_type),
             disabled: is_loading() || !has_soundpacks(),
             onclick: move |_| {
                 if has_soundpacks() {
                     is_open.set(!is_open());
                 }
             },
-            div { class: "flex items-center gap-3 flex-1 ",
+            div { class: "flex items-center gap-2.5 flex-1 ",
               if !has_soundpacks() {
                 div { class: "text-base-content/50 text-sm", "{no_soundpack_text}" }
               } else if let Some(pack) = current_soundpack() {
-                div { class: "flex-shrink-0 overflow-hidden  w-11 h-11 bg-base-200 rounded-box flex items-center justify-center",
-                  if is_loading() {
-                    span { class: "loading loading-spinner loading-sm" }
-                  } else {
-                    if let Some(icon) = &pack.icon {
-                      if !icon.is_empty() {
-                        img {
-                          class: "w-full h-full bg-blend-multiply object-cover",
-                          src: "{icon}",
-                        }
-                      } else {
-                        Music { class: "w-5 h-5 text-base-content/50" }
-                      }
-                    } else {
-                      Music { class: "w-5 h-5 text-base-content/50" }
-                    }
-                  }
-                }
                 div { class: "flex-1 min-w-0 text-left",
-                  div { class: "font-medium line-clamp-1 text-base-content  text-sm",
+                  div { class: "font-medium line-clamp-1 text-base-content text-sm leading-tight",
                     "{pack.name}"
                   }
-                  div { class: "text-xs font-normal truncate text-base-content/50",
-                    if let Some(author) = &pack.author {
-                      "by {author}"
-                    } else {
-                      "by N/A"
-                    }
-                  }
+                }
+                if is_loading() {
+                  span { class: "loading loading-spinner loading-sm" }
                 }
               } else {
                 div { class: "text-base-content/50 text-sm", "{placeholder_text}" }
@@ -196,36 +142,19 @@ fn SoundpackDropdown(soundpack_type: SelectorType) -> Element {
           if is_open() && has_soundpacks() {
             div {
               class: "bg-base-200 border border-base-300 rounded-box shadow-lg z-50 ",
-              style: format!(
-                  "position: absolute; position-anchor: --soundpack-anchor-{:?}; position-area: block-end; width: anchor-size(width); margin-top: 4px;",
-                  soundpack_type,
-              ),
-              // Search input
-              div { class: "p-3 border-b border-base-200",
-                div { class: "relative",
-                  Search { class: "absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-base-content/50" }
-                  input {
-                    class: "input input-sm w-full px-4 py-2 text-base-content placeholder:text-base-content/40",
-                    placeholder: "{search_placeholder}",
-                    value: "{search_query}",
-                    oninput: move |evt| search_query.set(evt.value()),
-                    autofocus: true,
-                  }
-                }
-              }
-
+              style: "position: absolute; top: calc(100% + 4px); left: 0; width: 100%;",
               // Soundpack list
               div { class: "overflow-y-auto max-h-50",
                 if filtered_soundpacks.read().is_empty() {
                   div { class: "p-4 text-center text-base-content/50",
-                    "{not_found_text}"
+                    "{no_soundpack_text}"
                   }
                 } else {
                   for pack in filtered_soundpacks.read().iter() {
                     button {
                       key: "{pack.id}",
                       class: format!(
-                          "w-full px-4 rounded-none py-2 text-left btn btn-lg justify-start gap-4 border-b border-base-300 last:border-b-0 h-auto {}",
+                          "w-full px-3 rounded-none py-1.5 text-left btn btn-sm justify-start gap-2.5 border-b border-base-300 last:border-b-0 h-auto min-h-0 {}",
                           if pack.folder_path == current() { "btn-disabled" } else { "btn-ghost" },
                       ),
                       disabled: pack.folder_path == current(),
@@ -235,14 +164,12 @@ fn SoundpackDropdown(soundpack_type: SelectorType) -> Element {
                           let mut error = error.clone();
                           let soundpacks = soundpacks.clone();
                           let mut is_open = is_open.clone();
-                          let mut search_query = search_query.clone();
                           let is_loading = is_loading.clone();
                           let audio_ctx = audio_ctx.clone();
                           let update_config = update_config.clone();
                           let soundpack_type_click = soundpack_type.clone();
                           move |_| {
                               is_open.set(false);
-                              search_query.set(String::new());
                               error.set(String::new());
                               if let Some(_) = soundpacks().iter().find(|p| p.folder_path == pack_id) {
                                   let pack_id_clone = pack_id.clone();
@@ -299,37 +226,10 @@ fn SoundpackDropdown(soundpack_type: SelectorType) -> Element {
                               }
                           }
                       },
-                      div { class: "flex items-center justify-between gap-3 ",
-                        div { class: "flex-shrink-0 w-8 h-8 rounded-box flex items-center justify-center bg-base-100 overflow-hidden relative",
-                          if let Some(icon) = &pack.icon {
-                            if !icon.is_empty() {
-                              img {
-                                class: "w-full h-full object-cover bg-blend-multiply",
-                                src: "{icon}",
-                              }
-                            } else {
-                              Music { class: "w-4 h-4 text-base-content/50 bg-base-100" }
-                            }
-                          } else {
-                            Music { class: "w-4 h-4 text-base-content/50 bg-base-100" }
-                          }
-                          if pack.folder_path == current() {
-                            // Use folder_path for comparison
-                            div { class: "absolute inset-0 bg-base-300/70 flex items-center justify-center ",
-                              Check { class: "text-white w-6 h-6" }
-                            }
-                          }
-                        }
+                      div { class: "flex items-center justify-between gap-2",
                         div { class: "flex-1 min-w-0",
-                          div { class: "text-xs font-medium line-clamp-1 text-base-content",
+                          div { class: "text-xs font-medium line-clamp-1 text-base-content leading-tight",
                             "{pack.name}"
-                          }
-                          div { class: "text-xs font-normal line-clamp-1 text-base-content/50",
-                            if let Some(author) = &pack.author {
-                              "by {author}"
-                            } else {
-                              "by N/A"
-                            }
                           }
                         }
                       }
@@ -346,7 +246,6 @@ fn SoundpackDropdown(soundpack_type: SelectorType) -> Element {
             class: "fixed inset-0 z-40",
             onclick: move |_| {
                 is_open.set(false);
-                search_query.set(String::new());
             },
           }
         }

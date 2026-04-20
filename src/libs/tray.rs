@@ -1,17 +1,13 @@
-use tray_icon::{
-    Icon,
-    menu::{ Menu, MenuEvent, MenuItem, PredefinedMenuItem, MenuId },
-    TrayIcon,
-    TrayIconBuilder,
-};
 use crate::utils::constants::APP_NAME;
+use tray_icon::{
+    Icon, TrayIcon, TrayIconBuilder,
+    menu::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem},
+};
 
 pub enum TrayMessage {
     Show,
     Exit,
     ToggleMute,
-    OpenGitHub,
-    OpenDiscord,
     OpenWebsite,
 }
 
@@ -23,14 +19,18 @@ impl TrayManager {
     pub fn new() -> Result<Self, Box<dyn std::error::Error>> {
         // Load current config to determine sound state
         let config = crate::state::config::AppConfig::load();
-        let mute_text = if config.enable_sound { "Mute sounds" } else { "Unmute sounds" };
+        let mute_text = if config.enable_sound {
+            "Mute sounds"
+        } else {
+            "Unmute sounds"
+        };
 
         // Create the tray menu with specific IDs
         let show_item = MenuItem::with_id(
             MenuId::new("show"),
             &format!("Show {}", APP_NAME),
             true,
-            None
+            None,
         );
         let separator1 = PredefinedMenuItem::separator();
 
@@ -39,37 +39,22 @@ impl TrayManager {
         let separator2 = PredefinedMenuItem::separator();
 
         // External links section
-        let github_item = MenuItem::with_id(MenuId::new("github"), "GitHub Repository", true, None);
-        let discord_item = MenuItem::with_id(
-            MenuId::new("discord"),
-            "Discord Community",
-            true,
-            None
-        );
-        let website_item = MenuItem::with_id(
-            MenuId::new("website"),
-            "Official Website",
-            true,
-            None
-        );
+        let website_item =
+            MenuItem::with_id(MenuId::new("website"), "Official Website", true, None);
         let separator = PredefinedMenuItem::separator();
 
         let exit_item = MenuItem::with_id(MenuId::new("exit"), "Exit", true, None);
 
         // Create the menu with the items
-        let menu = Menu::with_items(
-            &[
-                &show_item,
-                &separator1,
-                &mute_item,
-                &separator2,
-                &github_item,
-                &discord_item,
-                &website_item,
-                &separator,
-                &exit_item,
-            ]
-        )?;
+        let menu = Menu::with_items(&[
+            &show_item,
+            &separator1,
+            &mute_item,
+            &separator2,
+            &website_item,
+            &separator,
+            &exit_item,
+        ])?;
 
         // Load the icon from the specified path
         let icon = Icon::from_path("assets/icon.ico", Some((32, 32))).expect("Failed to load icon");
@@ -88,14 +73,18 @@ impl TrayManager {
     pub fn update_menu(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         // Load current config to determine sound state
         let config = crate::state::config::AppConfig::load();
-        let mute_text = if config.enable_sound { "Mute sounds" } else { "Unmute sounds" };
+        let mute_text = if config.enable_sound {
+            "Mute sounds"
+        } else {
+            "Unmute sounds"
+        };
 
         // Create new menu with updated text
         let show_item = MenuItem::with_id(
             MenuId::new("show"),
             &format!("Show {}", APP_NAME),
             true,
-            None
+            None,
         );
         let separator1 = PredefinedMenuItem::separator();
 
@@ -104,37 +93,22 @@ impl TrayManager {
         let separator2 = PredefinedMenuItem::separator();
 
         // External links section
-        let github_item = MenuItem::with_id(MenuId::new("github"), "GitHub Repository", true, None);
-        let discord_item = MenuItem::with_id(
-            MenuId::new("discord"),
-            "Discord Community",
-            true,
-            None
-        );
-        let website_item = MenuItem::with_id(
-            MenuId::new("website"),
-            "Official Website",
-            true,
-            None
-        );
+        let website_item =
+            MenuItem::with_id(MenuId::new("website"), "Official Website", true, None);
         let separator = PredefinedMenuItem::separator();
 
         let exit_item = MenuItem::with_id(MenuId::new("exit"), "Exit", true, None);
 
         // Create the new menu
-        let menu = Menu::with_items(
-            &[
-                &show_item,
-                &separator1,
-                &mute_item,
-                &separator2,
-                &github_item,
-                &discord_item,
-                &website_item,
-                &separator,
-                &exit_item,
-            ]
-        )?;
+        let menu = Menu::with_items(&[
+            &show_item,
+            &separator1,
+            &mute_item,
+            &separator2,
+            &website_item,
+            &separator,
+            &exit_item,
+        ])?;
 
         // Update the tray icon with new menu
         self.tray_icon.set_menu(Some(Box::new(menu)));
@@ -156,14 +130,6 @@ pub fn handle_tray_events() -> Option<TrayMessage> {
             "toggle_mute" => {
                 println!("🔇 Tray menu: Toggle Mute clicked");
                 return Some(TrayMessage::ToggleMute);
-            }
-            "github" => {
-                println!("🐙 Tray menu: GitHub Repository clicked");
-                return Some(TrayMessage::OpenGitHub);
-            }
-            "discord" => {
-                println!("💬 Tray menu: Discord Community clicked");
-                return Some(TrayMessage::OpenDiscord);
             }
             "website" => {
                 println!("🌐 Tray menu: Official Website clicked");

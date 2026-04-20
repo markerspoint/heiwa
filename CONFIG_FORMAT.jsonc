@@ -1,4 +1,4 @@
-// Config format for audio definitions in MechvibesDX
+// Config format for audio definitions in Heiwa
 {
     "id": "string",
     "name": "string",
@@ -16,7 +16,7 @@
         "recommended_volume": 1,
         "random_pitch": false
     },
-    "author": "Mechvibes",
+    "author": "Heiwa",
     "definitions": {
         "KeyA": {
             "timing": [

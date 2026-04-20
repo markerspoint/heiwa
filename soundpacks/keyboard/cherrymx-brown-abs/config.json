@@ -3,7 +3,7 @@
     "config_version": "2",
     "created_at": "2025-06-17T19:23:39.586196+07:00",
     "definition_method": "single",
-    "author": "Mechvibes",
+    "author": "Heiwa",
     "icon": "brown.jpg",
 
     "definitions": {
@@ -603,10 +603,11 @@
         }
     },
     "id": "keyboard-cherrymx-brown-abs",
-    "name": "CherryMX Brown - ABS keycaps",
+    "name": "Brown",
     "options": {
         "random_pitch": false,
         "recommended_volume": 1.0
     },
     "tags": ["pre-installed"]
 }
+

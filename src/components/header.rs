@@ -1,11 +1,12 @@
-use crate::libs::theme::{ use_theme, Theme };
-use crate::utils::theme::use_themes;
+use crate::libs::theme::{Theme, use_theme};
 use crate::utils::constants::CSS_ID_PREFIX;
+use crate::utils::theme::use_themes;
 use dioxus::document::eval;
 use dioxus::prelude::*;
 
 const FAVICON: Asset = asset!("/assets/icon.ico");
 const GLOBAL_STYLES: Asset = asset!("/assets/style.css");
+const GLOBAL_STYLES_INLINE: &str = include_str!("../../assets/style.css");
 
 // Font assets
 const LATO_REGULAR: Asset = asset!("/assets/fonts/Lato-Regular.ttf");
@@ -21,6 +22,26 @@ pub fn Header() -> Element {
     let (config, _) = use_config();
     let (themes, _) = use_themes();
     let theme = use_theme();
+
+    // Inject global stylesheet inline once as a robust fallback for desktop runtime asset issues.
+    use_effect(move || {
+        let inline_css = GLOBAL_STYLES_INLINE
+            .replace('`', r#"\`"#)
+            .replace("${", r#"\${"#);
+        let script = format!(
+            r#"
+              const existingGlobal = document.getElementById('{}-global-styles');
+              if (!existingGlobal) {{
+                  const style = document.createElement('style');
+                  style.id = '{}-global-styles';
+                  style.textContent = `{}`;
+                  document.head.appendChild(style);
+              }}
+            "#,
+            CSS_ID_PREFIX, CSS_ID_PREFIX, inline_css
+        );
+        eval(&script);
+    });
 
     // Use effect to inject fonts and dynamic CSS
     use_effect(move || {
@@ -63,18 +84,17 @@ pub fn Header() -> Element {
                 font-family: "Lato", sans-serif;
             }}
             "#,
-            LATO_REGULAR,
-            LATO_BOLD,
-            LATO_ITALIC,
-            LATO_BOLD_ITALIC,
-            LATO_BLACK
+            LATO_REGULAR, LATO_BOLD, LATO_ITALIC, LATO_BOLD_ITALIC, LATO_BLACK
         );
 
         // Get custom theme CSS if current theme is custom
         let custom_theme_css = if let Theme::Custom(theme_id) = &theme() {
             if let Some(theme_data) = themes().get_theme_by_id(theme_id) {
                 // Wrap custom theme CSS with proper data-theme selectors
-                format!("[data-theme=\"custom-{}\"] {{\n{}\n}}", theme_id, theme_data.css)
+                format!(
+                    "[data-theme=\"custom-{}\"] {{\n{}\n}}",
+                    theme_id, theme_data.css
+                )
             } else {
                 String::new()
             }
@@ -108,6 +128,7 @@ pub fn Header() -> Element {
     rsx! {
       // prettier-ignore
       document::Link { rel: "icon", r#type: "image/x-icon", href: FAVICON }
-      document::Link { rel: "stylesheet", href: GLOBAL_STYLES }
+      // Keep external stylesheet as primary source; inline fallback above covers load failures.
+      document::Stylesheet { href: GLOBAL_STYLES }
     }
 }

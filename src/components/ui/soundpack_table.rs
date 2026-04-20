@@ -1,12 +1,51 @@
+use crate::state::app::use_state_trigger;
 use crate::state::paths;
 use crate::state::soundpack::SoundpackMetadata;
-use crate::state::{ app::use_state_trigger };
-use crate::utils::path::{ open_path, directory_exists };
+use crate::utils::constants::display_author_name;
+use crate::utils::path::{directory_exists, open_path};
+use base64::Engine as _;
 use dioxus::document::eval;
 use dioxus::prelude::*;
-use lucide_dioxus::{ FolderOpen, Music, Plus, Trash };
+use lucide_dioxus::{FolderOpen, Plus, Trash};
+use once_cell::sync::Lazy;
 
 use super::ConfirmDeleteModal;
+
+const SOUNDPACK_ROW_ICON_BYTES: &[u8] = include_bytes!("../../../assets/icon.ico");
+static SOUNDPACK_ROW_ICON_DATA_URL: Lazy<String> = Lazy::new(|| {
+    format!(
+        "data:image/x-icon;base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(SOUNDPACK_ROW_ICON_BYTES)
+    )
+});
+
+fn simplified_soundpack_name(soundpack: &SoundpackMetadata) -> String {
+    if soundpack.soundpack_type != crate::state::soundpack::SoundpackType::Keyboard {
+        return soundpack.name.clone();
+    }
+
+    let source = format!(
+        "{} {}",
+        soundpack.id.to_lowercase(),
+        soundpack.name.to_lowercase()
+    );
+
+    if source.contains("cream") || source.contains("oreo") {
+        "Cream".to_string()
+    } else if source.contains("purple") {
+        "Purple".to_string()
+    } else if source.contains("black") {
+        "Black".to_string()
+    } else if source.contains("blue") {
+        "Blue".to_string()
+    } else if source.contains("brown") {
+        "Brown".to_string()
+    } else if source.contains("red") {
+        "Red".to_string()
+    } else {
+        soundpack.name.clone()
+    }
+}
 
 /// Open a soundpack folder in the system file manager
 fn open_soundpack_folder(soundpack_id: &str) -> Result<(), String> {
@@ -24,8 +63,7 @@ fn delete_soundpack(soundpack_id: &str) -> Result<(), String> {
     }
 
     // Remove the entire directory
-    std::fs
-        ::remove_dir_all(&soundpack_path)
+    std::fs::remove_dir_all(&soundpack_path)
         .map_err(|e| format!("Failed to delete soundpack directory: {}", e))?;
 
     println!("🗑️ Successfully deleted soundpack: {}", soundpack_id);
@@ -36,7 +74,7 @@ fn delete_soundpack(soundpack_id: &str) -> Result<(), String> {
 pub fn SoundpackTable(
     soundpacks: Vec<SoundpackMetadata>,
     soundpack_type: &'static str,
-    on_add_click: Option<EventHandler<MouseEvent>>
+    on_add_click: Option<EventHandler<MouseEvent>>,
 ) -> Element {
     // Search state
     let mut search_query = use_signal(String::new);
@@ -49,12 +87,17 @@ pub fn SoundpackTable(
         soundpacks
             .iter()
             .filter(|pack| {
-                pack.name.to_lowercase().contains(&query) ||
-                    pack.id.to_lowercase().contains(&query) ||
-                    pack.author
+                simplified_soundpack_name(pack).to_lowercase().contains(&query)
+                    || pack.name.to_lowercase().contains(&query)
+                    || pack.id.to_lowercase().contains(&query)
+                    || pack
+                        .author
                         .as_ref()
-                        .map_or(false, |author| author.to_lowercase().contains(&query)) ||
-                    pack.tags.iter().any(|tag| tag.to_lowercase().contains(&query))
+                        .map_or(false, |author| author.to_lowercase().contains(&query))
+                    || pack
+                        .tags
+                        .iter()
+                        .any(|tag| tag.to_lowercase().contains(&query))
             })
             .cloned()
             .collect()
@@ -108,6 +151,7 @@ pub fn SoundpackTable(
 #[component]
 pub fn SoundpackTableRow(soundpack: SoundpackMetadata) -> Element {
     let state_trigger = use_state_trigger();
+    let display_name = simplified_soundpack_name(&soundpack);
 
     // Handlers for button clicks
     let on_open_folder = {
@@ -116,10 +160,14 @@ pub fn SoundpackTableRow(soundpack: SoundpackMetadata) -> Element {
             let soundpack_id = soundpack_id.clone();
             spawn(async move {
                 match open_soundpack_folder(&soundpack_id) {
-                    Ok(_) =>
-                        println!("✅ Successfully opened folder for soundpack: {}", soundpack_id),
-                    Err(e) =>
-                        eprintln!("❌ Failed to open folder for soundpack {}: {}", soundpack_id, e),
+                    Ok(_) => println!(
+                        "✅ Successfully opened folder for soundpack: {}",
+                        soundpack_id
+                    ),
+                    Err(e) => eprintln!(
+                        "❌ Failed to open folder for soundpack {}: {}",
+                        soundpack_id, e
+                    ),
                 }
             });
         }
@@ -153,33 +201,23 @@ pub fn SoundpackTableRow(soundpack: SoundpackMetadata) -> Element {
         td { class: "flex items-center gap-4",
           // Icon
           div { class: "flex items-center justify-center",
-            if let Some(icon) = &soundpack.icon {
-              if !icon.is_empty() {
-                div { class: "w-8 h-8 rounded-box overflow-hidden",
-                  img {
-                    class: "w-full h-full object-cover",
-                    src: "{icon}",
-                    alt: "{soundpack.name}",
-                  }
-                }
-              } else {
-                div { class: "w-8 h-8 rounded-box bg-base-300 flex items-center justify-center",
-                  Music { class: "w-4 h-4 text-base-content/40" }
-                }
-              }
-            } else {
-              div { class: "w-8 h-8 rounded-box bg-base-300 flex items-center justify-center",
-                Music { class: "w-4 h-4 text-base-content/40" }
+            div { class: "w-8 h-8 rounded-box overflow-hidden",
+              img {
+                class: "w-full h-full object-cover",
+                src: SOUNDPACK_ROW_ICON_DATA_URL.as_str(),
+                alt: "Soundpack icon",
               }
             }
           }
           // Name
           div {
             div { class: "font-medium text-sm text-base-content line-clamp-1",
-              "{soundpack.name}"
+              "{display_name}"
             }
             if let Some(author) = &soundpack.author {
-              div { class: "text-xs text-base-content/50", "by {author}" }
+              div { class: "text-xs text-base-content/50", "by {display_author_name(Some(author.as_str()))}" }
+            } else {
+              div { class: "text-xs text-base-content/50", "by {display_author_name(None)}" }
             }
           }
         }
@@ -211,7 +249,7 @@ pub fn SoundpackTableRow(soundpack: SoundpackMetadata) -> Element {
       // Delete confirmation modal
       ConfirmDeleteModal {
         modal_id: format!("confirm_delete_modal_{}", soundpack.id),
-        soundpack_name: soundpack.name.clone(),
+        soundpack_name: display_name,
         on_confirm: on_confirm_delete,
       }
     }

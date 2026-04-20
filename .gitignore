@@ -12,6 +12,8 @@ node_modules
 /bundle
 /tests*
 /dist
+/tools/dx-0.6.3/
+/tools/dioxus-0.6.3/
 
 # Test files and directories
 

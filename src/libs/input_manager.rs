@@ -1,5 +1,5 @@
 /// Global input manager to handle input channels between main and UI
-use std::sync::{ mpsc, Arc, Mutex, OnceLock };
+use std::sync::{Arc, Mutex, OnceLock, mpsc};
 
 /// Static global holder for input channels
 static INPUT_CHANNELS: OnceLock<InputChannels> = OnceLock::new();
@@ -15,7 +15,7 @@ pub struct InputChannels {
 pub fn init_input_channels(
     keyboard_rx: mpsc::Receiver<String>,
     mouse_rx: mpsc::Receiver<String>,
-    hotkey_rx: mpsc::Receiver<String>
+    hotkey_rx: mpsc::Receiver<String>,
 ) {
     let channels = InputChannels {
         keyboard_rx: Arc::new(Mutex::new(keyboard_rx)),
@@ -28,5 +28,7 @@ pub fn init_input_channels(
 
 /// Get input channels (called from UI)
 pub fn get_input_channels() -> &'static InputChannels {
-    INPUT_CHANNELS.get().expect("Input channels not initialized")
+    INPUT_CHANNELS
+        .get()
+        .expect("Input channels not initialized")
 }

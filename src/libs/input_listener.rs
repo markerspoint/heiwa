@@ -1,8 +1,8 @@
-use rdev::{ listen, Button, Event, EventType, Key };
+use rdev::{Button, Event, EventType, Key, listen};
 use std::collections::HashSet;
-use std::sync::{ mpsc::Sender, Arc, Mutex };
+use std::sync::{Arc, Mutex, mpsc::Sender};
 use std::thread;
-use std::time::{ Duration, Instant };
+use std::time::{Duration, Instant};
 
 // Maps a keyboard key to its standardized code
 fn map_key_to_code(key: Key) -> &'static str {
@@ -92,17 +92,17 @@ fn map_key_to_code(key: Key) -> &'static str {
         Key::Num9 => "Digit9",
 
         // Punctuation and symbols
-        Key::Minus => "Minus", // -
-        Key::Equal => "Equal", // =
-        Key::Comma => "Comma", // ,
-        Key::Dot => "Period", // .
-        Key::Quote => "Quote", // '
-        Key::BackQuote => "Backquote", // `
-        Key::Slash => "Slash", // /
-        Key::LeftBracket => "BracketLeft", // [
-        Key::RightBracket => "BracketRight", // ]
-        Key::BackSlash => "Backslash", // \
-        Key::SemiColon => "Semicolon", // ;
+        Key::Minus => "Minus",                 // -
+        Key::Equal => "Equal",                 // =
+        Key::Comma => "Comma",                 // ,
+        Key::Dot => "Period",                  // .
+        Key::Quote => "Quote",                 // '
+        Key::BackQuote => "Backquote",         // `
+        Key::Slash => "Slash",                 // /
+        Key::LeftBracket => "BracketLeft",     // [
+        Key::RightBracket => "BracketRight",   // ]
+        Key::BackSlash => "Backslash",         // \
+        Key::SemiColon => "Semicolon",         // ;
         Key::IntlBackslash => "IntlBackslash", // Additional backslash key on some keyboards
 
         // Numpad keys
@@ -160,7 +160,7 @@ fn map_button_to_code(button: Button) -> &'static str {
 pub fn start_unified_input_listener(
     keyboard_tx: Sender<String>,
     mouse_tx: Sender<String>,
-    hotkey_tx: Sender<String>
+    hotkey_tx: Sender<String>,
 ) {
     println!("🎮 Starting unified input listener (keyboard + mouse + hotkeys)...");
 
@@ -272,9 +272,8 @@ pub fn start_unified_input_listener(
                         let time_since_last = now.duration_since(*last);
 
                         // General rapid event detection (< 60ms) - log but still process
-                        if
-                            time_since_last < Duration::from_millis(60) &&
-                            time_since_last > Duration::from_millis(1)
+                        if time_since_last < Duration::from_millis(60)
+                            && time_since_last > Duration::from_millis(1)
                         {
                             println!(
                                 "⚡ RAPID MOUSE EVENT detected: '{}' fired {:.1}ms after previous mouse event",
@@ -303,7 +302,10 @@ pub fn start_unified_input_listener(
                     }
                 }
                 // Skip mouse wheel events for now
-                EventType::Wheel { delta_x: _, delta_y: _ } => {
+                EventType::Wheel {
+                    delta_x: _,
+                    delta_y: _,
+                } => {
                     // let wheel_event = if delta_y > 0 {
                     //     "MouseWheelUp"
                     // } else if delta_y < 0 {

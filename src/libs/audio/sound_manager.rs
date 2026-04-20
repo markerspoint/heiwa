@@ -1,5 +1,5 @@
-use rodio::buffer::SamplesBuffer;
 use rodio::Sink;
+use rodio::buffer::SamplesBuffer;
 use std::collections::HashMap;
 
 use super::audio_context::AudioContext;
@@ -46,11 +46,7 @@ impl AudioContext {
                     eprintln!(
                         "⚠️ Suspicious mapping for key '{}' ({}): start={:.3}ms, end={:.3}ms, duration={:.3}ms (raw: [{}, {}])",
                         key,
-                        if is_keydown {
-                            "down"
-                        } else {
-                            "up"
-                        },
+                        if is_keydown { "down" } else { "up" },
                         start,
                         end,
                         duration,
@@ -75,12 +71,7 @@ impl AudioContext {
                 if start < 0.0 || duration <= 0.0 || duration > 10000.0 {
                     eprintln!(
                         "⚠️ Suspicious mapping for key '{}': start={:.3}ms, end={:.3}ms, duration={:.3}ms (raw: [{}, {}])",
-                        key,
-                        start,
-                        end,
-                        duration,
-                        arr[0],
-                        arr[1]
+                        key, start, end, duration, arr[0], arr[1]
                     );
                 }
 
@@ -117,10 +108,7 @@ impl AudioContext {
             if start < 0.0 || duration <= 0.0 || end <= start {
                 eprintln!(
                     "❌ Invalid time parameters for key '{}': start={:.3}ms, end={:.3}ms, duration={:.3}ms",
-                    key,
-                    start,
-                    end,
-                    duration
+                    key, start, end, duration
                 );
                 return;
             }
@@ -139,9 +127,7 @@ impl AudioContext {
             if start >= total_duration + EPSILON {
                 eprintln!(
                     "❌ TIMING ERROR: Start time {:.3}ms exceeds audio duration {:.3}ms for key '{}'",
-                    start,
-                    total_duration,
-                    key
+                    start, total_duration, key
                 );
                 return;
             }
@@ -150,18 +136,14 @@ impl AudioContext {
             if end > total_duration + EPSILON {
                 eprintln!(
                     "❌ TIMING ERROR: Audio segment {:.3}ms-{:.3}ms exceeds duration {:.3}ms for key '{}'",
-                    start,
-                    end,
-                    total_duration,
-                    key
+                    start, end, total_duration, key
                 );
                 return;
             }
 
             // Calculate sample positions (convert milliseconds to seconds for sample calculation)
-            let start_sample = ((start / 1000.0) *
-                (sample_rate as f32) *
-                (channels as f32)) as usize;
+            let start_sample =
+                ((start / 1000.0) * (sample_rate as f32) * (channels as f32)) as usize;
             let end_sample = ((end / 1000.0) * (sample_rate as f32) * (channels as f32)) as usize;
 
             // Validate sample range with safety checks
@@ -170,8 +152,8 @@ impl AudioContext {
                 let max_available_sample = samples.len();
                 let clamped_end_sample = max_available_sample;
                 let clamped_end_time =
-                    ((clamped_end_sample as f32) / (sample_rate as f32) / (channels as f32)) *
-                    1000.0;
+                    ((clamped_end_sample as f32) / (sample_rate as f32) / (channels as f32))
+                        * 1000.0;
                 let clamped_duration = clamped_end_time - start;
 
                 // Use clamped values if they're reasonable
@@ -187,7 +169,7 @@ impl AudioContext {
                         self.manage_active_sinks(&mut key_sinks);
                         key_sinks.insert(
                             format!("{}-{}", key, if is_keydown { "down" } else { "up" }),
-                            sink
+                            sink,
                         );
                     }
                     return;
@@ -207,9 +189,7 @@ impl AudioContext {
                 );
                 eprintln!(
                     "   Audio: {:.3}ms, Channels: {}, Rate: {}",
-                    total_duration,
-                    channels,
-                    sample_rate
+                    total_duration, channels, sample_rate
                 );
                 return;
             }
@@ -225,7 +205,7 @@ impl AudioContext {
                 self.manage_active_sinks(&mut key_sinks);
                 key_sinks.insert(
                     format!("{}-{}", key, if is_keydown { "down" } else { "up" }),
-                    sink
+                    sink,
                 );
             }
         } else {
@@ -235,12 +215,7 @@ impl AudioContext {
 
     fn manage_active_sinks(&self, key_sinks: &mut std::sync::MutexGuard<HashMap<String, Sink>>) {
         if key_sinks.len() >= self.max_voices {
-            if
-                let Some((old_key, _)) = key_sinks
-                    .iter()
-                    .next()
-                    .map(|(k, _)| (k.clone(), ()))
-            {
+            if let Some((old_key, _)) = key_sinks.iter().next().map(|(k, _)| (k.clone(), ())) {
                 key_sinks.remove(&old_key);
                 let mut pressed = self.key_pressed.lock().unwrap();
                 pressed.insert(old_key, false);
@@ -314,7 +289,7 @@ impl AudioContext {
         button: &str,
         start: f32,
         duration: f32,
-        is_buttondown: bool
+        is_buttondown: bool,
     ) {
         let pcm_opt = self.mouse_samples.lock().unwrap().clone();
         if let Some((samples, channels, sample_rate)) = pcm_opt {
@@ -326,9 +301,7 @@ impl AudioContext {
             if start < 0.0 || duration <= 0.0 {
                 eprintln!(
                     "❌ Invalid time parameters for mouse button '{}': start={:.3}ms, duration={:.3}ms",
-                    button,
-                    start,
-                    duration
+                    button, start, duration
                 );
                 return;
             } // Use epsilon tolerance for floating point comparison (1ms tolerance)
@@ -338,9 +311,7 @@ impl AudioContext {
             if start >= total_duration + EPSILON {
                 eprintln!(
                     "❌ TIMING ERROR: Start time {:.3}ms exceeds audio duration {:.3}ms for mouse button '{}'",
-                    start,
-                    total_duration,
-                    button
+                    start, total_duration, button
                 );
                 return;
             }
@@ -361,16 +332,17 @@ impl AudioContext {
             let end_time = start + duration;
 
             // Calculate sample positions (convert milliseconds to seconds for sample calculation)
-            let start_sample = ((start / 1000.0) *
-                (sample_rate as f32) *
-                (channels as f32)) as usize;
-            let end_sample = ((end_time / 1000.0) *
-                (sample_rate as f32) *
-                (channels as f32)) as usize;
+            let start_sample =
+                ((start / 1000.0) * (sample_rate as f32) * (channels as f32)) as usize;
+            let end_sample =
+                ((end_time / 1000.0) * (sample_rate as f32) * (channels as f32)) as usize;
 
             // Validate sample range
             if end_sample > samples.len() {
-                eprintln!("❌ TIMING ERROR: Audio segment exceeds sample buffer for mouse button '{}'", button);
+                eprintln!(
+                    "❌ TIMING ERROR: Audio segment exceeds sample buffer for mouse button '{}'",
+                    button
+                );
                 eprintln!(
                     "   Requested samples: {}..{}, Available: {} samples",
                     start_sample,
@@ -390,9 +362,7 @@ impl AudioContext {
                 );
                 eprintln!(
                     "   Audio: {:.3}ms, Channels: {}, Rate: {}",
-                    total_duration,
-                    channels,
-                    sample_rate
+                    total_duration, channels, sample_rate
                 );
                 return;
             }
@@ -408,7 +378,7 @@ impl AudioContext {
                 self.manage_active_mouse_sinks(&mut mouse_sinks);
                 mouse_sinks.insert(
                     format!("{}-{}", button, if is_buttondown { "down" } else { "up" }),
-                    sink
+                    sink,
                 );
             }
         } else {
@@ -418,15 +388,10 @@ impl AudioContext {
 
     fn manage_active_mouse_sinks(
         &self,
-        mouse_sinks: &mut std::sync::MutexGuard<HashMap<String, Sink>>
+        mouse_sinks: &mut std::sync::MutexGuard<HashMap<String, Sink>>,
     ) {
         if mouse_sinks.len() >= self.max_voices {
-            if
-                let Some((old_button, _)) = mouse_sinks
-                    .iter()
-                    .next()
-                    .map(|(k, _)| (k.clone(), ()))
-            {
+            if let Some((old_button, _)) = mouse_sinks.iter().next().map(|(k, _)| (k.clone(), ())) {
                 mouse_sinks.remove(&old_button);
                 let mut pressed = self.mouse_pressed.lock().unwrap();
                 pressed.insert(old_button, false);

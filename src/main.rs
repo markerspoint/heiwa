@@ -6,14 +6,14 @@ mod libs;
 mod state;
 mod utils;
 
-use dioxus::desktop::{ Config, LogicalSize, WindowBuilder };
+use dioxus::desktop::{Config, LogicalSize, WindowBuilder};
 use dioxus::prelude::*;
-use utils::constants::{ APP_NAME };
-use libs::ui;
-use libs::window_manager::{ WindowAction, WINDOW_MANAGER };
 use libs::input_listener::start_unified_input_listener;
 use libs::input_manager::init_input_channels;
+use libs::ui;
+use libs::window_manager::{WINDOW_MANAGER, WindowAction};
 use std::sync::mpsc;
+use utils::constants::APP_NAME;
 
 // Use .ico format for better Windows compatibility
 const EMBEDDED_ICON: &[u8] = include_bytes!("../assets/icon.ico");
@@ -63,14 +63,13 @@ fn main() {
     debug_print!("🔍 Command line args: {:?}", args);
 
     // Check if we should start minimized (from auto-startup)
-    let should_start_minimized =
-        args.contains(&"--minimized".to_string()) ||
-        (state::config::AppConfig::load().auto_start &&
-            state::config::AppConfig::load().start_minimized);
+    let should_start_minimized = args.contains(&"--minimized".to_string())
+        || (state::config::AppConfig::load().auto_start
+            && state::config::AppConfig::load().start_minimized);
 
     // Register protocol on first run
     // if let Err(e) = protocol::register_protocol() {
-    //     eprintln!("Warning: Failed to register mechvibes:// protocol: {}", e);
+    //     eprintln!("Warning: Failed to register heiwa:// protocol: {}", e);
     // }    // Initialize global app state before rendering
     state::app::init_app_state();
     state::app::init_update_state();
@@ -110,10 +109,10 @@ fn main() {
         .with_title(APP_NAME)
         .with_transparent(true) // Disable transparency for better performance
         .with_always_on_top(false) // Allow normal window behavior for taskbar
-        .with_inner_size(LogicalSize::new(470, 750))
+        .with_inner_size(LogicalSize::new(470, 600))
         .with_fullscreen(None)
         .with_decorations(false) // Use custom title bar
-        .with_resizable(false) // Enable window resizing for landscape mode
+        .with_resizable(true) // Allow fluid resizing
         .with_visible(!should_start_minimized) // Hide window if starting minimized
         .with_window_icon(load_icon()); // Set window icon for taskbar
 
@@ -121,7 +120,9 @@ fn main() {
     let config = Config::new().with_window(window_builder).with_menu(None);
 
     // Launch the app with our config
-    dioxus::LaunchBuilder::desktop().with_cfg(config).launch(app_with_stylesheets)
+    dioxus::LaunchBuilder::desktop()
+        .with_cfg(config)
+        .launch(app_with_stylesheets)
 }
 
 fn app_with_stylesheets() -> Element {

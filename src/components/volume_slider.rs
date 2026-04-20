@@ -1,11 +1,11 @@
 use crate::utils::config::use_config;
 use dioxus::prelude::*;
-use lucide_dioxus::{ Volume2, VolumeOff };
+use lucide_dioxus::{Volume2, VolumeOff};
 
 #[derive(Clone, PartialEq, Copy)]
 pub enum VolumeType {
     Keyboard, // Controls enable_keyboard_sound
-    Mouse, // Controls enable_mouse_sound
+    Mouse,    // Controls enable_mouse_sound
 }
 
 #[component]
@@ -13,7 +13,7 @@ fn VolumeSliderBase(
     volume: Signal<f32>,
     on_change: Option<EventHandler<f32>>,
     id: String,
-    volume_type: VolumeType
+    volume_type: VolumeType,
 ) -> Element {
     // Use shared config hook for enable_sound
     let (config, update_config) = use_config();
@@ -33,42 +33,40 @@ fn VolumeSliderBase(
     // Calculate max volume and percentage display
     let max_volume = if enable_volume_boost() { 2.0 } else { 1.0 };
     let volume_percentage = (volume() * 100.0) as u8;
+    let volume_class = if enable_sound() {
+        if enable_volume_boost() && volume() > 1.0 {
+            "text-warning"
+        } else {
+            "text-base-content"
+        }
+    } else {
+        "text-base-content/50"
+    };
 
     rsx! {
-      div { class: "grid grid-cols-12",
-        div { 
+      div { class: "flex items-center gap-2",
+        div {
           class: format!(
-            "rounded {} flex items-center", 
-            if !enable_volume_boost() { "col-span-4" } else { "col-span-2" }
+            "shrink-0 rounded flex items-center gap-1 {}",
+            if !enable_volume_boost() { "min-w-[92px]" } else { "min-w-[48px]" }
           ),
 
           if !enable_volume_boost()  {
-            label { 
-              r#for: "{id}", 
-              class: "label label-text text-base", 
-              "Volume " 
+            label {
+              r#for: "{id}",
+              class: "label label-text text-sm text-base-content/75 p-0",
+              "Volume "
             }
           }
           span {
-            class: format!(
-                "font-bold ml-1 {}",
-                if enable_sound() { 
-                    if enable_volume_boost() && volume() > 1.0 {
-                        "text-warning"
-                    } else {
-                        "text-base-content"
-                    }
-                } else { 
-                    "text-base-content/50" 
-                },
-            ),
+            class: format!("text-base font-bold {}", volume_class),
             "{volume_percentage}%"
           }
         }
-        div { 
-          class: format!("{} flex items-center gap-2", if !enable_volume_boost() { "col-span-8" } else { "col-span-10" }),         
+        div {
+          class: "flex min-w-0 flex-1 items-center gap-1.5",
           input {
-            class: format!("range range-xs grow {}", if volume() > 1.0 { "range-warning" } else { "" }),
+            class: format!("range range-xs min-w-0 grow {}", if volume() > 1.0 { "range-warning" } else { "" }),
             r#type: "range",
             min: 0.0,
             max: max_volume,
@@ -90,7 +88,7 @@ fn VolumeSliderBase(
             "data-tip": if enable_sound() { "Mute" } else { "Unmute" },
             button {
               class: format!(
-                  "btn btn-square btn-sm btn-ghost rounded-box {}",
+                  "btn btn-square btn-xs btn-ghost rounded-box {}",
                   if !enable_sound() { "btn-active" } else { "" },
               ),
               onclick: {
@@ -120,9 +118,9 @@ fn VolumeSliderBase(
                   }
               },
               if enable_sound() {
-                Volume2 { class: "w-5 h-5" }
+                Volume2 { class: "w-4 h-4" }
               } else {
-                VolumeOff { class: "w-5 h-5" }
+                VolumeOff { class: "w-4 h-4" }
               }
             }
           }

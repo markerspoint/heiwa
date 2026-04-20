@@ -1,17 +1,17 @@
-use crate::components::window_controller::WindowController;
 use crate::components::header::Header;
+use crate::components::window_controller::WindowController;
+use crate::libs::AudioContext;
+use crate::libs::input_manager::get_input_channels;
 use crate::libs::routes::Route;
 use crate::libs::tray_service::request_tray_update;
-use crate::libs::input_manager::get_input_channels;
-use crate::libs::AudioContext;
 use crate::state::keyboard::KeyboardState;
 use crate::utils::delay;
 use crate::utils::path;
-use crate::{ debug_print, always_eprint };
+use crate::{always_eprint, debug_print};
 
+use dioxus::desktop::{use_asset_handler, wry::http::Response};
 use dioxus::prelude::*;
 use dioxus_router::prelude::Router;
-use dioxus::desktop::{ use_asset_handler, wry::http::Response };
 use std::sync::Arc;
 
 pub fn app() -> Element {
@@ -28,7 +28,7 @@ pub fn app() -> Element {
     // Provide the keyboard state context to all child components
     use_context_provider(|| keyboard_state);
 
-    // Initialize the audio system for mechvibes sounds - moved here to be accessible by both keyboard processing and UI
+    // Initialize the audio system for Heiwa sounds - moved here to be accessible by both keyboard processing and UI
     let audio_context = use_hook(|| Arc::new(AudioContext::new()));
 
     // Provide audio context to all child components (this will be used by Layout and other components)
@@ -45,13 +45,15 @@ pub fn app() -> Element {
     // Check for updates on startup (from completely closed state)
     use_effect(move || {
         spawn(async move {
-            if
-                let Ok(update_info) =
-                    crate::utils::auto_updater::check_for_updates_on_startup().await
+            if let Ok(update_info) =
+                crate::utils::auto_updater::check_for_updates_on_startup().await
             {
                 debug_print!("🔄 Startup update check completed");
                 if update_info.update_available {
-                    debug_print!("🆕 Update available on startup: {}", update_info.latest_version);
+                    debug_print!(
+                        "🆕 Update available on startup: {}",
+                        update_info.latest_version
+                    );
                 }
             }
         });
@@ -142,7 +144,10 @@ pub fn app() -> Element {
                                         debug_print!("🔄 Sound toggled: {}", config.enable_sound);
                                     }
                                     Err(e) => {
-                                        always_eprint!("❌ Failed to save config after sound toggle: {}", e);
+                                        always_eprint!(
+                                            "❌ Failed to save config after sound toggle: {}",
+                                            e
+                                        );
                                     }
                                 }
                             }
@@ -187,8 +192,7 @@ pub fn app() -> Element {
                     Ok(data) => {
                         let mut response_builder = Response::builder();
 
-                        let content_type = match
-                            image_path.extension().and_then(|ext| ext.to_str())
+                        let content_type = match image_path.extension().and_then(|ext| ext.to_str())
                         {
                             Some("png") => "image/png",
                             Some("jpg") | Some("jpeg") => "image/jpeg",
@@ -220,11 +224,10 @@ pub fn app() -> Element {
         }
 
         // Return 404 for invalid paths or missing files
-        if
-            let Ok(not_found_response) = Response::builder()
-                .status(404)
-                .header("Content-Type", "text/plain")
-                .body(b"Not Found".to_vec())
+        if let Ok(not_found_response) = Response::builder()
+            .status(404)
+            .header("Content-Type", "text/plain")
+            .body(b"Not Found".to_vec())
         {
             response.respond(not_found_response);
         }

@@ -1,9 +1,9 @@
-use crate::libs::theme::{ BuiltInTheme, Theme };
+use crate::libs::theme::{BuiltInTheme, Theme};
 use crate::state::paths;
-use crate::utils::{ data, path };
 use crate::utils::auto_updater::AutoUpdateConfig;
-use chrono::{ DateTime, Utc };
-use serde::{ Deserialize, Serialize };
+use crate::utils::{data, path};
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -11,7 +11,7 @@ pub struct MusicPlayerConfig {
     pub current_track_id: Option<String>,
     pub volume: f32, // 0.0 to 100.0
     pub is_muted: bool,
-    pub auto_play: bool, // Auto-play music when app starts
+    pub auto_play: bool,         // Auto-play music when app starts
     pub music_last_updated: u64, // timestamp for music cache
 }
 
@@ -34,7 +34,7 @@ pub struct LogoCustomization {
     pub shadow_color: String,
     pub background_color: String,
     pub background_image: Option<String>, // Path to background image
-    pub use_background_image: bool, // Whether to use image instead of color for background
+    pub use_background_image: bool,       // Whether to use image instead of color for background
     pub muted_background: String,
     pub muted_background_image: Option<String>, // Path to muted background image
     pub use_muted_background_image: bool, // Whether to use image instead of color for muted background
@@ -62,7 +62,7 @@ impl Default for LogoCustomization {
 pub struct BackgroundCustomization {
     pub background_color: String,
     pub background_image: Option<String>, // Path to background image
-    pub use_image: bool, // Whether to use image instead of color
+    pub use_image: bool,                  // Whether to use image instead of color
 }
 
 impl Default for BackgroundCustomization {
@@ -85,15 +85,15 @@ pub struct AppConfig {
     pub keyboard_soundpack: String,
     pub mouse_soundpack: String,
     pub volume: f32,
-    pub mouse_volume: f32, // Separate volume for mouse sounds
+    pub mouse_volume: f32,         // Separate volume for mouse sounds
     pub enable_volume_boost: bool, // Enable/disable volume boost to 200%
     pub enable_sound: bool,
     pub enable_keyboard_sound: bool, // Enable/disable keyboard sounds specifically
-    pub enable_mouse_sound: bool, // Enable/disable mouse sounds specifically
+    pub enable_mouse_sound: bool,    // Enable/disable mouse sounds specifically
     // Device settings
     pub selected_audio_device: Option<String>, // Selected audio output device
-    pub enabled_keyboards: Vec<String>, // Enabled physical keyboards (by device instance ID)
-    pub enabled_mice: Vec<String>, // Enabled physical mice (by device instance ID)
+    pub enabled_keyboards: Vec<String>,        // Enabled physical keyboards (by device instance ID)
+    pub enabled_mice: Vec<String>,             // Enabled physical mice (by device instance ID)
     // UI settings
     pub theme: Theme,
     pub custom_css: String, // Legacy field for existing custom CSS
@@ -104,13 +104,13 @@ pub struct AppConfig {
     // Music player settings
     pub music_player: MusicPlayerConfig, // Ambiance settings
     pub ambiance_active_sounds: HashMap<String, f32>, // sound_id -> volume (0.0 to 1.0)
-    pub ambiance_global_volume: f32, // 0.0 to 1.0 - global multiplier
+    pub ambiance_global_volume: f32,     // 0.0 to 1.0 - global multiplier
     pub ambiance_is_muted: bool,
     // Note: ambiance play state is not persistent - always starts paused
     // System settings
     pub auto_start: bool,
     pub start_minimized: bool, // Start minimized to tray when auto-starting with Windows
-    pub landscape_mode: bool, // Enable/disable landscape mode layout
+    pub landscape_mode: bool,  // Enable/disable landscape mode layout
     pub auto_update: AutoUpdateConfig, // Auto-update settings
 }
 
@@ -128,21 +128,30 @@ impl AppConfig {
         // Load config from file, falling back to defaults if it doesn't exist or is invalid
         match data::load_json_from_file::<AppConfig>(&config_path) {
             Ok(mut config) => {
+                let mut should_save = false;
                 // Sync auto_start with actual registry state
                 let actual_auto_start = crate::utils::auto_startup::get_auto_startup_state();
                 if config.auto_start != actual_auto_start {
                     println!(
                         "🔄 Syncing auto_start config with registry: {} -> {}",
-                        config.auto_start,
-                        actual_auto_start
+                        config.auto_start, actual_auto_start
                     );
                     config.auto_start = actual_auto_start;
-                    let _ = config.save(); // Save the synced state
+                    should_save = true;
+                }
+                if config.normalize_soundpack_ids() {
+                    should_save = true;
+                }
+                if should_save {
+                    let _ = config.save();
                 }
                 config
             }
             Err(e) => {
-                eprintln!("Warning: Failed to load config file: {}. Using defaults.", e);
+                eprintln!(
+                    "Warning: Failed to load config file: {}. Using defaults.",
+                    e
+                );
                 let default_config = Self::default();
                 let _ = default_config.save();
                 default_config
@@ -154,6 +163,132 @@ impl AppConfig {
         let config_path = paths::data::config_json();
         data::save_json_to_file(self, &config_path)
     }
+
+    fn normalize_soundpack_ids(&mut self) -> bool {
+        let mut changed = false;
+
+        if let Some(resolved_keyboard) =
+            Self::resolve_soundpack_id(&self.keyboard_soundpack, "keyboard")
+                .or_else(|| Self::first_available_soundpack("keyboard"))
+        {
+            if self.keyboard_soundpack != resolved_keyboard {
+                println!(
+                    "Migrating keyboard soundpack ID: '{}' -> '{}'",
+                    self.keyboard_soundpack, resolved_keyboard
+                );
+                self.keyboard_soundpack = resolved_keyboard;
+                changed = true;
+            }
+        }
+
+        if let Some(resolved_mouse) = Self::resolve_soundpack_id(&self.mouse_soundpack, "mouse")
+            .or_else(|| Self::first_available_soundpack("mouse"))
+        {
+            if self.mouse_soundpack != resolved_mouse {
+                println!(
+                    "Migrating mouse soundpack ID: '{}' -> '{}'",
+                    self.mouse_soundpack, resolved_mouse
+                );
+                self.mouse_soundpack = resolved_mouse;
+                changed = true;
+            }
+        }
+
+        changed
+    }
+
+    fn resolve_soundpack_id(soundpack_id: &str, soundpack_type: &str) -> Option<String> {
+        use std::path::Path;
+
+        if soundpack_id.trim().is_empty() {
+            return None;
+        }
+
+        let normalized = soundpack_id.trim().replace('\\', "/");
+
+        // Already in "keyboard/..." or "mouse/..." format and exists.
+        if normalized.starts_with(&format!("{}/", soundpack_type)) {
+            let existing_path = paths::soundpacks::soundpack_dir(&normalized);
+            if Path::new(&existing_path).exists() {
+                return Some(normalized);
+            }
+        }
+
+        // Legacy IDs: "oreo" -> "keyboard/oreo" or "keyboard/eg-oreo"
+        let leaf = normalized
+            .split('/')
+            .next_back()
+            .unwrap_or(&normalized)
+            .to_string();
+
+        let candidate_ids = [
+            format!("{}/{}", soundpack_type, leaf),
+            format!("{}/eg-{}", soundpack_type, leaf),
+        ];
+        for candidate in candidate_ids {
+            let candidate_path = paths::soundpacks::soundpack_dir(&candidate);
+            if Path::new(&candidate_path).exists() {
+                return Some(candidate);
+            }
+        }
+
+        // Fallback: case-insensitive folder match (and a loose contains match).
+        let type_dir = match soundpack_type {
+            "keyboard" => paths::soundpacks::keyboard_soundpacks_dir(),
+            "mouse" => paths::soundpacks::mouse_soundpacks_dir(),
+            _ => return None,
+        };
+
+        let target = leaf.to_lowercase();
+        let mut contains_match: Option<String> = None;
+
+        if let Ok(entries) = std::fs::read_dir(&type_dir) {
+            for entry in entries.filter_map(Result::ok) {
+                if !entry.path().is_dir() {
+                    continue;
+                }
+                if let Some(name) = entry.file_name().to_str() {
+                    let name_lower = name.to_lowercase();
+                    if name_lower == target {
+                        return Some(format!("{}/{}", soundpack_type, name));
+                    }
+                    if contains_match.is_none() && name_lower.contains(&target) {
+                        contains_match = Some(format!("{}/{}", soundpack_type, name));
+                    }
+                }
+            }
+        }
+
+        contains_match
+    }
+
+    fn first_available_soundpack(soundpack_type: &str) -> Option<String> {
+        if soundpack_type == "mouse" {
+            let wooden = "mouse/wooden".to_string();
+            let wooden_path = paths::soundpacks::soundpack_dir(&wooden);
+            if std::path::Path::new(&wooden_path).exists() {
+                return Some(wooden);
+            }
+        }
+
+        let type_dir = match soundpack_type {
+            "keyboard" => paths::soundpacks::keyboard_soundpacks_dir(),
+            "mouse" => paths::soundpacks::mouse_soundpacks_dir(),
+            _ => return None,
+        };
+
+        let mut names: Vec<String> = std::fs::read_dir(&type_dir)
+            .ok()?
+            .filter_map(Result::ok)
+            .filter(|entry| entry.path().is_dir())
+            .filter_map(|entry| entry.file_name().to_str().map(|s| s.to_string()))
+            .collect();
+
+        names.sort();
+        names
+            .first()
+            .map(|name| format!("{}/{}", soundpack_type, name))
+    }
 }
 
 impl Default for AppConfig {
@@ -162,17 +297,17 @@ impl Default for AppConfig {
             version: crate::utils::constants::APP_VERSION.to_string(),
             last_updated: Utc::now(),
             commit: option_env!("GIT_HASH").map(|s| s.to_string()),
-            keyboard_soundpack: "oreo".to_string(),
-            mouse_soundpack: "test-mouse".to_string(),
+            keyboard_soundpack: "keyboard/eg-oreo".to_string(),
+            mouse_soundpack: "mouse/wooden".to_string(),
             volume: 1.0,
-            mouse_volume: 1.0, // Default mouse volume to 100%
+            mouse_volume: 1.0,          // Default mouse volume to 100%
             enable_volume_boost: false, // Default volume boost disabled
             enable_sound: true,
             enable_keyboard_sound: true, // Default keyboard sounds enabled
-            enable_mouse_sound: true, // Default mouse sounds enabled
+            enable_mouse_sound: true,    // Default mouse sounds enabled
             selected_audio_device: None, // Default to system default audio device
             enabled_keyboards: Vec::new(), // Default to no keyboards enabled (all keyboards will work)
-            enabled_mice: Vec::new(), // Default to no mice enabled (all mice will work)
+            enabled_mice: Vec::new(),      // Default to no mice enabled (all mice will work)
             theme: Theme::BuiltIn(BuiltInTheme::System), // Default to System theme
             custom_css: String::new(),
             logo_customization: LogoCustomization::default(),
@@ -186,7 +321,7 @@ impl Default for AppConfig {
             // Note: ambiance play state is not persistent - always starts paused
             auto_start: false,
             start_minimized: false, // Default to not starting minimized
-            landscape_mode: false, // Default landscape mode disabled
+            landscape_mode: false,  // Default landscape mode disabled
             auto_update: AutoUpdateConfig::default(), // Default auto-update settings
         }
     }

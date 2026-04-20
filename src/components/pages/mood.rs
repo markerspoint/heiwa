@@ -1,41 +1,19 @@
 use dioxus::prelude::*;
 use lucide_dioxus::{
-    CloudSunRain,
-    Play,
-    Pause,
-    SkipForward,
-    Volume2,
-    VolumeOff,
-    TreePine,
-    CloudRain,
-    Waves,
-    Zap,
-    Flame,
-    Wind,
-    Moon,
-    Coffee,
-    Radio,
+    CloudRain, CloudSunRain, Coffee, Flame, Moon, Pause, Play, Radio, SkipForward, TreePine,
+    Volume2, VolumeOff, Waves, Wind, Zap,
 };
 
-use crate::components::ui::{ PageHeader };
-use crate::state::music::{
-    MusicPlayerState,
-    initialize_global_music_player_state,
-    update_global_music_player_state,
-    get_global_music_player_state_copy,
-};
+use crate::components::ui::PageHeader;
 use crate::state::ambiance::{
-    AmbiancePlayerState,
-    initialize_global_ambiance_player_state,
-    update_global_ambiance_player_state,
-    get_global_ambiance_player_state_copy,
-    play_ambiance_sound,
-    stop_ambiance_sound,
-    pause_all_ambiance_sounds,
-    resume_all_ambiance_sounds,
-    set_ambiance_sound_volume,
-    set_global_ambiance_volume,
-    set_global_ambiance_mute,
+    AmbiancePlayerState, get_global_ambiance_player_state_copy,
+    initialize_global_ambiance_player_state, pause_all_ambiance_sounds, play_ambiance_sound,
+    resume_all_ambiance_sounds, set_ambiance_sound_volume, set_global_ambiance_mute,
+    set_global_ambiance_volume, stop_ambiance_sound, update_global_ambiance_player_state,
+};
+use crate::state::music::{
+    MusicPlayerState, get_global_music_player_state_copy, initialize_global_music_player_state,
+    update_global_music_player_state,
 };
 
 // Music Player Panel Component
@@ -43,7 +21,7 @@ use crate::state::ambiance::{
 fn MusicPlayerPanel(
     music_player: Signal<MusicPlayerState>,
     refresh_trigger: Signal<i32>,
-    is_loading: Signal<bool>
+    is_loading: Signal<bool>,
 ) -> Element {
     // Get current track info
     let (current_track, current_artist, _, _) = music_player().get_current_track_info();
@@ -159,7 +137,7 @@ fn MusicPlayerPanel(
 #[component]
 fn SoundSelectionPanel(
     ambiance_player: Signal<AmbiancePlayerState>,
-    refresh_trigger: Signal<i32>
+    refresh_trigger: Signal<i32>,
 ) -> Element {
     rsx! {
       div { class: "bg-base-200 border border-base-300 rounded-box p-6 space-y-4",

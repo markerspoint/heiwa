@@ -29,8 +29,7 @@ pub struct CollapseProps {
 pub fn Collapse(props: CollapseProps) -> Element {
     let container_class = format!(
         "collapse relative w-full collapse-arrow {} {}",
-        props.variant,
-        props.class
+        props.variant, props.class
     );
 
     rsx! {
